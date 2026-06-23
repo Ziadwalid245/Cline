@@ -1,6 +1,8 @@
 import os
 import requests
+from dotenv import load_dotenv
 
+load_dotenv()
 PREXELS_URL = "https://api.pexels.com/v1/search"
 API_KEY = os.environ.get("PREXELS_API_KEY")
 
@@ -31,4 +33,4 @@ def fetch_images(words, image_per_word=1, orientation=None):
 
 
 if __name__ == "__main__":
-    fetch_images()
+    fetch_images(words=[])
