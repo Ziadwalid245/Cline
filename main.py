@@ -1,22 +1,12 @@
 from ollama import chat
-from pydantic import BaseModel, Field
+from create_doc import create_lesson_plan
 from fetch_images import fetch_images
-
-
-# response structure
-class VocabItems(BaseModel):
-    vocab_item: str = Field(description="The vocabulary item found in text.")
-    definiton: str = Field(description="the dictionary definiton of the vocab item")
-    in_context_definiton: str = Field(
-        description="the defintion of the vocab item in context of the text or audio"
-    )
-    depictable: bool = Field(
-        description="True only if an image is required to accurately convey menaing"
-    )
+from models import VocabItem
+from pydantic import BaseModel
 
 
 class VocabAnalysis(BaseModel):
-    items: list[VocabItems]
+    items: list[VocabItem]
 
 
 student_level = input("Student level:")
@@ -39,10 +29,10 @@ def get_blocking_vocab(student_level: str, text: str):
     return VocabAnalysis.model_validate_json(response.message.content)
 
 
-def show_vocab_items(items):
+def show_vocab_items(items: list[VocabItem]):
     print(f"found {len(items)}")
     for item in items:
-        print(f"• {item.vocab_item}")
+        print(f"• {item.word}")
         print(f"    definition: {item.definiton}")
         print(f"    in context: {item.in_context_definiton}")
         print(f"    depictable: {item.depictable}")
@@ -50,6 +40,6 @@ def show_vocab_items(items):
 
 # Change reading_text to be the text that the user inputs
 analysis = get_blocking_vocab(student_level, reading_text)
-show_vocab_items(analysis)
-words_to_fetch = [item.vocab_item for item in analysis.items if item.depictable == True]
+create_lesson_plan(analysis.items)
+words_to_fetch = [item.word for item in analysis.items if item.depictable == True]
 fetch_images(words_to_fetch)

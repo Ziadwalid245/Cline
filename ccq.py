@@ -1,14 +1,16 @@
 from pydantic import BaseModel
 from ollama import chat
 
+from models import VocabItem
 
-class CCQs(BaseModel):
+
+class CCQ(BaseModel):
     question: str
     expected_answer: str
 
 
 class Generated_CCQs(BaseModel):
-    ccqs: list[CCQs]
+    ccqs: list[CCQ]
 
 
 def generate_CCQs(word, in_context_definiton, student_level):
@@ -25,12 +27,13 @@ def generate_CCQs(word, in_context_definiton, student_level):
     return Generated_CCQs.model_validate_json(response.message.content)
 
 
-def build_ccq_words(items, student_level):
+def build_ccq_words(items: list[VocabItem], student_level):
     results = {}
     for item in items:
-        results[item.vocab_item] = generate_CCQs(
-            word=item.vocab_item,
+        results[item.word] = generate_CCQs(
+            word=item.word,
             student_level=student_level,
             in_context_definiton=item.in_context_definiton,
         )
+        print(results)
     return results
